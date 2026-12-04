@@ -1,0 +1,19 @@
+{
+  "name": "Lumi Admin — Centro de Seguimiento",
+  "short_name": "Lumi Admin",
+  "description": "Panel privado de seguimiento del programa CuerpoConsciente UC",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#171225",
+  "theme_color": "#21183b",
+  "lang": "es-PE",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {"src":"/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"/icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
