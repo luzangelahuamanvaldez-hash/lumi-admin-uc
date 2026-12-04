@@ -12,7 +12,16 @@ const svg={
 const icon=(name)=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">${svg[name]||svg.spark}</svg>`;
 const navs=[['home','Resumen'],['users','Participantes'],['islands','Sesiones'],['activity','Actividad'],['settings','Configuración']];
 const keyCfg='lumi_admin_config_v1',keyMode='lumi_admin_mode_v1';
-let config={url:'',key:''};try{config={...config,...JSON.parse(localStorage.getItem(keyCfg)||'{}')}}catch{}
+// Configuración pública del proyecto LUMI-UC. No contiene credenciales de administración.
+const LUMI_PROJECT_URL='https://vgifqkrmzlliihiqalkz.supabase.co';
+const LUMI_PUBLIC_KEY='sb_publishable_gUIUM-kMjU0BSXMIVzNiEQ_xQsJzO_n';
+let config={url:LUMI_PROJECT_URL,key:LUMI_PUBLIC_KEY};
+// Migración: corrige la URL anterior con una letra faltante y mantiene la nueva conexión.
+try{
+  const saved=JSON.parse(localStorage.getItem(keyCfg)||'{}');
+  if(saved.url===LUMI_PROJECT_URL && saved.key===LUMI_PUBLIC_KEY){config=saved;}
+  else localStorage.setItem(keyCfg,JSON.stringify(config));
+}catch{localStorage.setItem(keyCfg,JSON.stringify(config));}
 const state={page:'home',mode:localStorage.getItem(keyMode)==='live'?'live':'demo',db:null,admin:null,data:null,query:'',filter:'all',modal:null,selected:null,installPrompt:null,busy:false,offline:!navigator.onLine};
 const app=$('#app');
 const setMode=(mode)=>{state.mode=mode;localStorage.setItem(keyMode,mode);state.page='home';state.modal=null;state.selected=null;render();};
@@ -61,7 +70,7 @@ if(act==='refresh'){await refresh();return;}
 if(act==='export'){exportCsv();return;}
 if(act==='shared'){state.sharedData=null;state.sharedError=null;state.modal='shared';render();try{state.sharedData=await state.db.fetchShared(target.dataset.id);}catch(err){state.sharedError=err.message;}render();return;}
 });
-document.addEventListener('submit',async e=>{if(e.target.id==='config-form'){e.preventDefault();let url=$('#project-url').value.trim(),key=$('#project-key').value.trim();if(key.startsWith('sb_secret_')||key.toLowerCase().includes('service_role')){toast('Nunca utilices una clave secreta ni service_role en el navegador.','error');return}try{new LumiDatabase(url,key)}catch(err){toast(err.message,'error');return}config={url,key};localStorage.setItem(keyCfg,JSON.stringify(config));toast('Conexión pública guardada en este navegador.');return;}if(e.target.id==='login-form'){e.preventDefault();const b=e.target.querySelector('[type=submit]');b.disabled=true;b.textContent='Comprobando permisos…';try{if(!state.db)state.db=new LumiDatabase(config.url,config.key);state.admin=await state.db.login($('#email').value,$('#password').value);await loadLive();}catch(err){const alert=$('#login-error');if(alert)alert.textContent=err.message;b.disabled=false;b.innerHTML=icon('shield')+' Ingresar al panel';}return;}});
+document.addEventListener('submit',async e=>{if(e.target.id==='config-form'){e.preventDefault();let url=$('#project-url').value.trim(),key=$('#project-key').value.trim();if(key.startsWith('sb_secret_')||key.toLowerCase().includes('service_role')){toast('Nunca utilices una clave secreta ni service_role en el navegador.','error');return}try{new LumiDatabase(url,key)}catch(err){toast(err.message,'error');return}config={url,key};state.db=null;state.admin=null;localStorage.setItem(keyCfg,JSON.stringify(config));toast('Conexión pública guardada en este navegador.');return;}if(e.target.id==='login-form'){e.preventDefault();const b=e.target.querySelector('[type=submit]');b.disabled=true;b.textContent='Comprobando permisos…';try{if(!state.db)state.db=new LumiDatabase(config.url,config.key);state.admin=await state.db.login($('#email').value,$('#password').value);await loadLive();}catch(err){const alert=$('#login-error');if(alert)alert.textContent=err.message;b.disabled=false;b.innerHTML=icon('shield')+' Ingresar al panel';}return;}});
 document.addEventListener('input',e=>{if(e.target.id==='search-input'){let start=e.target.selectionStart;state.query=e.target.value;let parts=state.data?.participants||[];parts=parts.filter(p=>p.nickname.toLowerCase().includes(state.query.trim().toLowerCase()));if(state.filter==='done')parts=parts.filter(p=>countDone(getProgress(p.id))===6);if(state.filter==='current')parts=parts.filter(p=>countDone(getProgress(p.id))<6&&daysAgo(getProgress(p.id).last_activity_at)<=7);if(state.filter==='idle')parts=parts.filter(p=>daysAgo(getProgress(p.id).last_activity_at)>7);$('#participants-list').innerHTML=participantsTable(parts);let count=$('.toolbar .subtle');if(count)count.textContent=parts.length+' resultados';}});
 document.addEventListener('change',e=>{if(e.target.id==='status-filter'){state.filter=e.target.value;render();}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.installPrompt=e;});

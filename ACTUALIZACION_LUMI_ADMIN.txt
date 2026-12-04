@@ -1,0 +1,18 @@
+LUMI ADMIN — actualización de conexión v1.0.1
+
+Esta versión conserva index.html, estilos, imágenes, navegación y secciones originales.
+Se incluye la Project URL correcta y la clave PUBLICABLE del proyecto LUMI-UC.
+Corrige la configuración antigua que pudo persistir en el navegador y actualiza el identificador de caché de la aplicación instalable.
+
+PARA ACTUALIZAR EN NETLIFY
+1. Entra en el sitio Netlify correspondiente a LUMI ADMIN, no a la web de estudiantes.
+2. Descomprime este ZIP y publica la carpeta completa (donde está index.html).
+3. Abre el enlace de la app administrativa en Chrome y recarga.
+4. Si se instaló como PWA, ciérrala por completo, vuelve a abrirla con Internet y comprueba el inicio de sesión. Si sigue cargando la versión anterior, reinstálala desde el sitio actualizado (respalda cualquier dato local de demostración).
+5. Inicia sesión con una cuenta creada en Supabase Authentication Y autorizada en public.admin_members.
+
+SEGURIDAD
+No se incluye ninguna contraseña, service_role ni clave secreta. La clave publicable no da permisos por sí sola: las reglas RLS y las autorizaciones de la base de datos siguen siendo indispensables.
+
+NOTA
+No es posible garantizar la conexión en el entorno real sin probar el proyecto Supabase y el despliegue en Netlify. Esta actualización corrige la configuración y el almacenamiento en caché.
